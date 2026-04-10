@@ -3,3 +3,6 @@
 
 # Fichier de configuration avec secrets (clé JWT, etc.)
 backend/src/main/resources/application.yml
+
+# LLMs
+CLAUDE.md
