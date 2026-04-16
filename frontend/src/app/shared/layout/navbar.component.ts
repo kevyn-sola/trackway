@@ -192,9 +192,22 @@ import { Notification } from '../../models/board.model';
       font-weight: 600; font-size: 13px; color: white;
     }
     .user-info {
-      display: flex !important; flex-direction: column !important;
-      align-items: flex-start !important; gap: 2px;
-      small { color: var(--text-muted); font-size: 12px; }
+      pointer-events: none !important;
+    }
+    ::ng-deep .user-info .mat-mdc-menu-item-text {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 4px !important;
+    }
+    ::ng-deep .user-info .mat-mdc-menu-item-text span {
+      font-weight: 500 !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
+    }
+    ::ng-deep .user-info .mat-mdc-menu-item-text small {
+      color: var(--text-muted) !important;
+      font-size: 12px !important;
+      line-height: 1 !important;
     }
     .mark-read-btn { color: var(--accent) !important; font-size: 12px !important; }
     .notif-header {
