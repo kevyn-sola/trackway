@@ -56,6 +56,7 @@ com/kaliban/dto/RegisterRequest.class
 com/kaliban/entity/ActivityType.class
 com/kaliban/dto/ActivityLogResponse$ActivityLogResponseBuilder.class
 com/kaliban/repository/TaskRepository.class
+com/kaliban/service/RoadmapService$1.class
 com/kaliban/dto/AuthResponse.class
 com/kaliban/dto/LabelResponse$LabelResponseBuilder.class
 com/kaliban/dto/AuthResponse$AuthResponseBuilder.class

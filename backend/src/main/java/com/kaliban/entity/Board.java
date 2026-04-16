@@ -49,6 +49,18 @@ public class Board {
     @Builder.Default
     private List<BoardColumn> columns = new ArrayList<>();
 
+    @OneToMany(mappedBy = "board", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<Label> labels = new HashSet<>();
+
+    @OneToMany(mappedBy = "board", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<ActivityLog> activityLogs = new ArrayList<>();
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "linked_roadmap_id")
+    private Roadmap linkedRoadmap;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

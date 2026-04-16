@@ -1,6 +1,7 @@
 package com.kaliban.dto;
 
 import com.kaliban.entity.Priority;
+import com.kaliban.entity.RoadmapItemCategory;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -18,6 +19,8 @@ public class TaskRequest {
 
     @NotNull(message = "La priorite est obligatoire")
     private Priority priority;
+
+    private RoadmapItemCategory category;
 
     @NotNull(message = "La colonne est obligatoire")
     private Long columnId;

@@ -46,9 +46,10 @@ import { Roadmap } from '../../models/roadmap.model';
     </mat-dialog-actions>
   `,
   styles: [`
-    mat-dialog-content { min-width: 420px; }
-    .full-width { width: 100%; }
     h2 { font-weight: 600; letter-spacing: -0.02em; }
+    mat-dialog-content { min-width: 460px; padding-top: 5px !important; }
+    mat-dialog-actions { padding: 12px 24px 16px; }
+    .full-width { width: 100%; }
   `]
 })
 export class RoadmapEditDialogComponent {

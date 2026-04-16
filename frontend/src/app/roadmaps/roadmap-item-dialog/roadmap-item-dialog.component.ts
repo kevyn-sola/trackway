@@ -96,12 +96,14 @@ interface DialogData {
     </mat-dialog-actions>
   `,
   styles: [`
+    h2 { font-weight: 600; letter-spacing: -0.02em; }
     .full-width { width: 100%; }
     .row { display: flex; gap: 12px; }
     .half { flex: 1; }
     .spacer { flex: 1; }
     .delete-btn { margin-right: auto; }
-    mat-dialog-content { min-width: 420px; }
+    mat-dialog-content { min-width: 460px; padding-top: 5px !important; }
+    mat-dialog-actions { padding: 12px 24px 16px; }
   `]
 })
 export class RoadmapItemDialogComponent {

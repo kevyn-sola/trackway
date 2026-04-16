@@ -209,13 +209,15 @@ import { BoardEditDialogComponent } from '../board-edit-dialog/board-edit-dialog
       h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
     }
     .board-logo {
-      max-height: 36px; max-width: 120px; object-fit: contain;
-      border-radius: var(--radius-sm);
-      background: rgba(255,255,255,0.9); padding: 4px 8px;
+      max-height: 56px; max-width: 180px; object-fit: contain;
+      border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.9); padding: 6px 10px;
     }
     .spacer { flex: 1; }
     .filter-field { width: 150px; font-size: 12px; }
-    .filter-field .mat-mdc-form-field-subscript-wrapper { display: none; }
+    .filter-field ::ng-deep .mat-mdc-form-field-subscript-wrapper { display: none; }
+    .filter-field ::ng-deep .mat-mdc-form-field-infix { min-height: 40px; padding-top: 8px; padding-bottom: 8px; }
+    .filter-field ::ng-deep .mdc-floating-label:not(.mdc-floating-label--float-above) { top: 50%; transform: translateY(-50%); }
     .spinner-wrapper { display: flex; justify-content: center; padding: 48px; }
 
     .kanban-container {
@@ -338,10 +340,11 @@ import { BoardEditDialogComponent } from '../board-edit-dialog/board-edit-dialog
     .activity-empty { padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px; }
 
     @media (max-width: 768px) {
-      .board-header { gap: 8px; }
-      .board-header h2 { font-size: 16px; }
-      .filter-field { width: 120px; }
-      .board-logo { max-height: 28px; max-width: 80px; }
+      .board-header { gap: 8px; row-gap: 10px; }
+      .board-header h2 { font-size: 16px; flex: 1; min-width: 0; }
+      .board-header .spacer { flex-basis: 100%; height: 0; margin: 0; }
+      .filter-field { width: 120px; flex: 1; }
+      .board-logo { max-height: 40px; max-width: 120px; padding: 4px 8px; }
       .kanban-column { min-width: 260px; max-width: 280px; }
       .board-body { flex-direction: column; }
       .board-body.with-activity .kanban-container { flex: unset; }

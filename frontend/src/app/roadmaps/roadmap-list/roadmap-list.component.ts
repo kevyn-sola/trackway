@@ -70,7 +70,10 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
                 @if (!rm.clientLogo) {
                   <div class="client-avatar">{{ rm.clientName[0] }}</div>
                 }
-                <mat-card-title>{{ rm.clientName }}</mat-card-title>
+                <mat-card-title>
+                  {{ rm.clientName }}
+                  <span class="count-badge" title="Nombre d'items">{{ rm.itemCount ?? 0 }}</span>
+                </mat-card-title>
                 <span class="spacer"></span>
                 <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
                   <mat-icon>more_vert</mat-icon>
@@ -86,6 +89,11 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
               </mat-card-header>
               <mat-card-content>
                 <p>{{ rm.description || 'Aucune description' }}</p>
+                @if (rm.linkedBoardName) {
+                  <small class="linked-badge">
+                    <mat-icon class="linked-icon">link</mat-icon> Lie a {{ rm.linkedBoardName }}
+                  </small>
+                }
               </mat-card-content>
             </mat-card>
           } @empty {
@@ -115,6 +123,12 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
       transform: translateY(-1px);
     }
     mat-card-header { display: flex; align-items: center; }
+    mat-card-title { display: inline-flex; align-items: center; gap: 8px; }
+    .count-badge {
+      font-size: 11px; font-weight: 600; line-height: 1;
+      padding: 2px 8px; border-radius: 10px;
+      background: var(--accent-subtle); color: var(--accent);
+    }
     .spacer { flex: 1; }
     .card-image-wrapper {
       width: 100%; padding: 14px 14px 0; box-sizing: border-box;
@@ -122,7 +136,7 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
     .card-image {
-      width: 100%; height: 160px; object-fit: contain;
+      width: 100%; height: 80px; object-fit: contain;
       border-radius: var(--radius-md);
     }
     .client-avatar {
@@ -132,6 +146,11 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
       align-items: center; justify-content: center; font-weight: 700; font-size: 16px;
     }
     mat-card-content p { color: var(--text-secondary); font-size: 13px; margin: 4px 0 0; }
+    .linked-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; color: var(--accent); margin-top: 6px;
+    }
+    .linked-icon { font-size: 14px; width: 14px; height: 14px; }
     .spinner-wrapper { display: flex; justify-content: center; padding: 48px; }
     .empty { text-align: center; color: var(--text-muted); padding: 64px; font-size: 14px; }
 
@@ -170,7 +189,7 @@ export class RoadmapListComponent implements OnInit {
   load(): void {
     this.loading = true;
     this.roadmapService.getRoadmaps().subscribe({
-      next: (data) => { this.roadmaps = data; this.loading = false; },
+      next: (data) => { this.roadmaps = data.sort((a, b) => a.clientName.localeCompare(b.clientName)); this.loading = false; },
       error: () => { this.loading = false; }
     });
   }
@@ -180,6 +199,7 @@ export class RoadmapListComponent implements OnInit {
     this.roadmapService.createRoadmap(this.form.value).subscribe({
       next: (rm) => {
         this.roadmaps.push(rm);
+        this.roadmaps.sort((a, b) => a.clientName.localeCompare(b.clientName));
         this.showCreate = false;
         this.form.reset();
         this.snackBar.open('Roadmap creee', 'OK', { duration: 2000 });
@@ -202,6 +222,7 @@ export class RoadmapListComponent implements OnInit {
         const idx = this.roadmaps.findIndex(r => r.id === rm.id);
         if (idx !== -1) {
           this.roadmaps[idx] = { ...this.roadmaps[idx], ...result };
+          this.roadmaps.sort((a, b) => a.clientName.localeCompare(b.clientName));
         }
       }
     });

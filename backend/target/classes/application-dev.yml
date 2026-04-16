@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/kaliban
+    username: kaliban
+    password: kaliban
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+jwt:
+  secret: VOTRE_CLE_SECRETE_ICI  # Remplacez par votre clé secrète (base64, minimum 256 bits)
+  expiration: 86400000 # 24h
+
+server:
+  port: 8080

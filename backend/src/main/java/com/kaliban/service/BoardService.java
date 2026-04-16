@@ -1,14 +1,8 @@
 package com.kaliban.service;
 
 import com.kaliban.dto.*;
-import com.kaliban.entity.Board;
-import com.kaliban.entity.BoardColumn;
-import com.kaliban.entity.Label;
-import com.kaliban.entity.User;
-import com.kaliban.repository.BoardColumnRepository;
-import com.kaliban.repository.BoardRepository;
-import com.kaliban.repository.LabelRepository;
-import com.kaliban.repository.UserRepository;
+import com.kaliban.entity.*;
+import com.kaliban.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,10 +21,12 @@ public class BoardService {
     private final BoardColumnRepository columnRepository;
     private final UserRepository userRepository;
     private final LabelRepository labelRepository;
+    private final RoadmapRepository roadmapRepository;
     private final ActivityService activityService;
 
     private static final List<String> DEFAULT_COLUMNS = List.of("A faire", "En cours", "En revue", "Termine");
 
+    @Transactional(readOnly = true)
     public List<BoardResponse> getBoardsForUser(User user) {
         return boardRepository.findAllByUser(user).stream()
                 .map(BoardResponse::summary)
@@ -61,6 +57,21 @@ public class BoardService {
                     .build();
             board.getColumns().add(column);
         }
+
+        // Creation d'une roadmap liee si demande
+        if (Boolean.TRUE.equals(request.getCreateLinkedRoadmap())) {
+            String clientName = request.getClientName() != null && !request.getClientName().isBlank()
+                    ? request.getClientName() : request.getName();
+            Roadmap roadmap = Roadmap.builder()
+                    .clientName(clientName)
+                    .clientLogo(request.getLogo())
+                    .description(request.getRoadmapDescription())
+                    .owner(owner)
+                    .build();
+            roadmapRepository.save(roadmap);
+            board.setLinkedRoadmap(roadmap);
+        }
+
         boardRepository.save(board);
 
         return BoardResponse.from(board);
@@ -91,6 +102,23 @@ public class BoardService {
     @Transactional
     public void deleteBoard(Long boardId, User user) {
         Board board = findBoardWithAccess(boardId, user);
+
+        // Detacher les labels des tasks pour eviter les violations FK sur task_labels
+        for (BoardColumn column : board.getColumns()) {
+            for (Task task : column.getTasks()) {
+                task.getLabels().clear();
+                task.getAssignees().clear();
+            }
+        }
+
+        // Detacher la roadmap liee si elle existe
+        if (board.getLinkedRoadmap() != null) {
+            board.setLinkedRoadmap(null);
+        }
+
+        // Vider les membres (table de jointure board_members)
+        board.getMembers().clear();
+
         boardRepository.delete(board);
     }
 

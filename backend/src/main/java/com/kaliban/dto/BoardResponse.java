@@ -22,6 +22,8 @@ public class BoardResponse {
     private UserResponse owner;
     private Set<UserResponse> members;
     private List<ColumnResponse> columns;
+    private Long linkedRoadmapId;
+    private Integer taskCount;
     private LocalDateTime createdAt;
 
     public static BoardResponse from(Board board) {
@@ -34,6 +36,8 @@ public class BoardResponse {
                 .owner(UserResponse.from(board.getOwner()))
                 .members(board.getMembers().stream().map(UserResponse::from).collect(Collectors.toSet()))
                 .columns(board.getColumns().stream().map(ColumnResponse::from).toList())
+                .linkedRoadmapId(board.getLinkedRoadmap() != null ? board.getLinkedRoadmap().getId() : null)
+                .taskCount(board.getColumns().stream().mapToInt(c -> c.getTasks().size()).sum())
                 .createdAt(board.getCreatedAt())
                 .build();
     }
@@ -47,6 +51,8 @@ public class BoardResponse {
                 .category(board.getCategory())
                 .owner(UserResponse.from(board.getOwner()))
                 .members(board.getMembers().stream().map(UserResponse::from).collect(Collectors.toSet()))
+                .linkedRoadmapId(board.getLinkedRoadmap() != null ? board.getLinkedRoadmap().getId() : null)
+                .taskCount(board.getColumns().stream().mapToInt(c -> c.getTasks().size()).sum())
                 .createdAt(board.getCreatedAt())
                 .build();
     }

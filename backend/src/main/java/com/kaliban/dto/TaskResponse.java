@@ -1,6 +1,7 @@
 package com.kaliban.dto;
 
 import com.kaliban.entity.Priority;
+import com.kaliban.entity.RoadmapItemCategory;
 import com.kaliban.entity.Task;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,6 +20,7 @@ public class TaskResponse {
     private String title;
     private String description;
     private Priority priority;
+    private RoadmapItemCategory category;
     private Integer position;
     private Long columnId;
     private LocalDate dueDate;
@@ -32,6 +34,7 @@ public class TaskResponse {
                 .title(task.getTitle())
                 .description(task.getDescription())
                 .priority(task.getPriority())
+                .category(task.getCategory())
                 .position(task.getPosition())
                 .columnId(task.getColumn().getId())
                 .dueDate(task.getDueDate())

@@ -12,6 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { BoardService } from '../../shared/services/board.service';
 import { BoardColumn, Priority, TaskItem } from '../../models/board.model';
+import { RoadmapItemCategory } from '../../models/roadmap.model';
 import { User } from '../../models/user.model';
 
 interface DialogData {
@@ -68,6 +69,15 @@ interface DialogData {
         </div>
 
         <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Categorie</mat-label>
+          <mat-select formControlName="category">
+            @for (c of categories; track c) {
+              <mat-option [value]="c">{{ categoryLabel(c) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
           <mat-label>Date d'echeance</mat-label>
           <input matInput [matDatepicker]="picker" formControlName="dueDate" />
           <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
@@ -104,12 +114,14 @@ interface DialogData {
     </mat-dialog-actions>
   `,
   styles: [`
+    h2 { font-weight: 600; letter-spacing: -0.02em; }
     .full-width { width: 100%; }
     .row { display: flex; gap: 12px; }
     .half { flex: 1; }
     .spacer { flex: 1; }
     .delete-btn { margin-right: auto; }
-    mat-dialog-content { min-width: 400px; }
+    mat-dialog-content { min-width: 420px; padding-top: 5px !important; }
+    mat-dialog-actions { padding: 12px 24px 16px; }
   `]
 })
 export class TaskDialogComponent {
@@ -117,6 +129,15 @@ export class TaskDialogComponent {
   isEdit: boolean;
   saving = false;
   priorities = Object.values(Priority);
+  categories = Object.values(RoadmapItemCategory);
+
+  categoryLabel(c: RoadmapItemCategory): string {
+    switch (c) {
+      case RoadmapItemCategory.FONCTIONNALITE: return 'Fonctionnalite';
+      case RoadmapItemCategory.AMELIORATION: return 'Amelioration';
+      case RoadmapItemCategory.CORRECTIF: return 'Correctif';
+    }
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -131,6 +152,7 @@ export class TaskDialogComponent {
       title: [task?.title || '', Validators.required],
       description: [task?.description || ''],
       priority: [task?.priority || Priority.MOYENNE, Validators.required],
+      category: [task?.category || RoadmapItemCategory.FONCTIONNALITE],
       columnId: [task?.columnId || data.columnId, Validators.required],
       dueDate: [task?.dueDate ? new Date(task.dueDate) : null],
       assigneeIds: [task?.assignees?.map(a => a.id) || []]

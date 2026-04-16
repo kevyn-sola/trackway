@@ -40,6 +40,9 @@ export interface Roadmap {
   description: string;
   owner: User;
   items: RoadmapItem[];
+  linkedBoardId: number | null;
+  linkedBoardName: string | null;
+  itemCount?: number;
   createdAt: string;
 }
 

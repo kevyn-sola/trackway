@@ -4,10 +4,7 @@ import com.kaliban.dto.TaskMoveRequest;
 import com.kaliban.dto.TaskRequest;
 import com.kaliban.dto.TaskResponse;
 import com.kaliban.entity.*;
-import com.kaliban.repository.BoardColumnRepository;
-import com.kaliban.repository.LabelRepository;
-import com.kaliban.repository.TaskRepository;
-import com.kaliban.repository.UserRepository;
+import com.kaliban.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +21,7 @@ public class TaskService {
     private final BoardColumnRepository columnRepository;
     private final UserRepository userRepository;
     private final LabelRepository labelRepository;
+    private final RoadmapItemRepository roadmapItemRepository;
     private final BoardService boardService;
     private final ActivityService activityService;
 
@@ -40,6 +38,7 @@ public class TaskService {
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .priority(request.getPriority())
+                .category(request.getCategory() != null ? request.getCategory() : RoadmapItemCategory.FONCTIONNALITE)
                 .position(nextPosition)
                 .dueDate(request.getDueDate())
                 .column(column)
@@ -54,6 +53,10 @@ public class TaskService {
 
         taskRepository.save(task);
         activityService.logTaskCreated(board, user, task);
+
+        // Auto-sync : creer un RoadmapItem si le board a une roadmap liee
+        syncCreateRoadmapItem(board, task, column);
+
         return TaskResponse.from(task);
     }
 
@@ -64,13 +67,19 @@ public class TaskService {
 
         Set<Long> oldAssigneeIds = task.getAssignees().stream().map(User::getId).collect(java.util.stream.Collectors.toSet());
 
+        RoadmapItemCategory oldCategory = task.getCategory();
         task.setTitle(request.getTitle());
         task.setDescription(request.getDescription());
         task.setPriority(request.getPriority());
+        if (request.getCategory() != null) {
+            task.setCategory(request.getCategory());
+        }
+        boolean categoryChanged = request.getCategory() != null && request.getCategory() != oldCategory;
         task.setDueDate(request.getDueDate());
 
         // Changement de colonne si necessaire
-        if (!task.getColumn().getId().equals(request.getColumnId())) {
+        boolean columnChanged = !task.getColumn().getId().equals(request.getColumnId());
+        if (columnChanged) {
             BoardColumn newColumn = columnRepository.findById(request.getColumnId())
                     .orElseThrow(() -> new IllegalArgumentException("Colonne non trouvee"));
             task.setColumn(newColumn);
@@ -85,6 +94,13 @@ public class TaskService {
         }
 
         taskRepository.save(task);
+
+        if (columnChanged) {
+            syncUpdateRoadmapItemStatus(board, task);
+        }
+        if (categoryChanged) {
+            syncUpdateRoadmapItemCategory(board, task);
+        }
 
         activityService.logTaskUpdated(board, user, task);
 
@@ -154,6 +170,11 @@ public class TaskService {
         taskRepository.save(task);
 
         Board board = targetColumn.getBoard();
+
+        if (!sourceColumn.getId().equals(targetColumn.getId())) {
+            syncUpdateRoadmapItemStatus(board, task);
+        }
+
         activityService.logTaskMoved(board, user, task, sourceColumn.getName(), targetColumn.getName());
 
         return TaskResponse.from(task);
@@ -161,11 +182,21 @@ public class TaskService {
 
     @Transactional
     public void deleteTask(Long taskId, User user) {
+        deleteTask(taskId, user, true);
+    }
+
+    @Transactional
+    public void deleteTask(Long taskId, User user, boolean syncRoadmap) {
         Task task = findTaskWithAccess(taskId, user);
         BoardColumn column = task.getColumn();
         Board board = column.getBoard();
         String taskTitle = task.getTitle();
         Long deletedTaskId = task.getId();
+
+        // Auto-sync : supprimer les RoadmapItems lies dans la roadmap liee
+        if (syncRoadmap) {
+            syncDeleteRoadmapItems(board, task);
+        }
 
         column.getTasks().remove(task);
         // Recalculer les positions
@@ -186,5 +217,97 @@ public class TaskService {
                 .orElseThrow(() -> new IllegalArgumentException("Tache non trouvee"));
         boardService.findBoardWithAccess(task.getColumn().getBoard().getId(), user);
         return task;
+    }
+
+    // --- Sync board -> roadmap ---
+
+    private void syncCreateRoadmapItem(Board board, Task task, BoardColumn column) {
+        Roadmap roadmap = board.getLinkedRoadmap();
+        if (roadmap == null) return;
+
+        RoadmapItemStatus status = mapColumnToStatus(column.getName());
+
+        RoadmapItem item = RoadmapItem.builder()
+                .title(task.getTitle())
+                .description(task.getDescription())
+                .category(task.getCategory() != null ? task.getCategory() : RoadmapItemCategory.FONCTIONNALITE)
+                .status(status)
+                .position(roadmap.getItems().size())
+                .roadmap(roadmap)
+                .build();
+        item.getLinkedTasks().add(task);
+        roadmapItemRepository.save(item);
+    }
+
+    private void syncDeleteRoadmapItems(Board board, Task task) {
+        Roadmap roadmap = board.getLinkedRoadmap();
+        if (roadmap == null) return;
+
+        List<RoadmapItem> items = roadmapItemRepository.findByLinkedTaskAndRoadmap(task.getId(), roadmap.getId());
+        for (RoadmapItem item : items) {
+            item.getLinkedTasks().remove(task);
+            // Si l'item n'a plus de taches liees, le supprimer
+            if (item.getLinkedTasks().isEmpty()) {
+                roadmap.getItems().remove(item);
+                roadmapItemRepository.delete(item);
+            } else {
+                roadmapItemRepository.save(item);
+            }
+        }
+    }
+
+    private void syncUpdateRoadmapItemStatus(Board board, Task task) {
+        Roadmap roadmap = board.getLinkedRoadmap();
+        if (roadmap == null) return;
+
+        List<RoadmapItem> items = roadmapItemRepository.findByLinkedTaskAndRoadmap(task.getId(), roadmap.getId());
+        for (RoadmapItem item : items) {
+            RoadmapItemStatus aggregated = aggregateStatus(item);
+            if (aggregated != null && aggregated != item.getStatus()) {
+                item.setStatus(aggregated);
+                roadmapItemRepository.save(item);
+            }
+        }
+    }
+
+    private void syncUpdateRoadmapItemCategory(Board board, Task task) {
+        Roadmap roadmap = board.getLinkedRoadmap();
+        if (roadmap == null) return;
+
+        List<RoadmapItem> items = roadmapItemRepository.findByLinkedTaskAndRoadmap(task.getId(), roadmap.getId());
+        for (RoadmapItem item : items) {
+            if (task.getCategory() != null && task.getCategory() != item.getCategory()) {
+                item.setCategory(task.getCategory());
+                roadmapItemRepository.save(item);
+            }
+        }
+    }
+
+    private RoadmapItemStatus aggregateStatus(RoadmapItem item) {
+        if (item.getLinkedTasks() == null || item.getLinkedTasks().isEmpty()) return null;
+
+        boolean allLivre = true;
+        boolean anyEnCours = false;
+        boolean anyPlanifie = false;
+
+        for (Task t : item.getLinkedTasks()) {
+            RoadmapItemStatus s = mapColumnToStatus(t.getColumn().getName());
+            if (s != RoadmapItemStatus.LIVRE) allLivre = false;
+            if (s == RoadmapItemStatus.EN_COURS) anyEnCours = true;
+            if (s == RoadmapItemStatus.PLANIFIE) anyPlanifie = true;
+        }
+
+        if (allLivre) return RoadmapItemStatus.LIVRE;
+        if (anyEnCours) return RoadmapItemStatus.EN_COURS;
+        if (anyPlanifie) return RoadmapItemStatus.PLANIFIE;
+        return RoadmapItemStatus.EN_COURS;
+    }
+
+    private RoadmapItemStatus mapColumnToStatus(String columnName) {
+        return switch (columnName.toLowerCase()) {
+            case "en cours", "en revue" -> RoadmapItemStatus.EN_COURS;
+            case "termine" -> RoadmapItemStatus.LIVRE;
+            default -> RoadmapItemStatus.PLANIFIE;
+        };
     }
 }

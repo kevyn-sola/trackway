@@ -31,6 +31,9 @@ public class Task {
     @Column(nullable = false)
     private Priority priority;
 
+    @Enumerated(EnumType.STRING)
+    private RoadmapItemCategory category;
+
     @Column(nullable = false)
     private Integer position;
 

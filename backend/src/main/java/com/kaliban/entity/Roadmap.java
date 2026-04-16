@@ -36,6 +36,13 @@ public class Roadmap {
     @Builder.Default
     private List<RoadmapItem> items = new ArrayList<>();
 
+    @OneToOne(mappedBy = "linkedRoadmap", fetch = FetchType.LAZY)
+    private Board linkedBoard;
+
+    @OneToMany(mappedBy = "roadmap", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<SharedLink> sharedLinks = new ArrayList<>();
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

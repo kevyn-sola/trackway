@@ -1,4 +1,5 @@
 import { User } from './user.model';
+import { RoadmapItemCategory } from './roadmap.model';
 
 export enum Priority {
   BASSE = 'BASSE',
@@ -18,6 +19,7 @@ export interface TaskItem {
   title: string;
   description: string;
   priority: Priority;
+  category: RoadmapItemCategory | null;
   position: number;
   columnId: number;
   dueDate: string | null;
@@ -43,6 +45,8 @@ export interface Board {
   owner: User;
   members: User[];
   columns: BoardColumn[];
+  linkedRoadmapId: number | null;
+  taskCount?: number;
   createdAt: string;
 }
 
@@ -52,6 +56,9 @@ export interface BoardRequest {
   logo?: string;
   category?: string;
   memberIds?: number[];
+  createLinkedRoadmap?: boolean;
+  clientName?: string;
+  roadmapDescription?: string;
 }
 
 export interface ColumnRequest {
@@ -63,6 +70,7 @@ export interface TaskRequest {
   title: string;
   description: string;
   priority: Priority;
+  category?: RoadmapItemCategory | null;
   columnId: number;
   dueDate?: string | null;
   assigneeIds?: number[];

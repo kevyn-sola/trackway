@@ -77,12 +77,26 @@ interface DialogData {
     </mat-dialog-actions>
   `,
   styles: [`
+    h2 { font-weight: 600; letter-spacing: -0.02em; }
     .full-width { width: 100%; }
     .spinner-wrapper { display: flex; justify-content: center; padding: 24px; }
-    mat-dialog-content { min-width: 450px; max-height: 500px; }
-    .task-list { max-height: 300px; overflow-y: auto; }
-    .task-item { display: block; margin-bottom: 4px; }
-    .task-col { font-size: 12px; color: #888; margin-left: 8px; }
+    mat-dialog-content { min-width: 480px; max-height: 520px; padding-top: 5px !important; }
+    mat-dialog-actions { padding: 12px 24px 16px; }
+    .task-list {
+      max-height: 300px; overflow-y: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      background: var(--bg-secondary);
+    }
+    .task-item {
+      display: block;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition);
+    }
+    .task-item:hover { background: var(--bg-hover); }
+    .task-col { font-size: 12px; color: var(--text-muted); margin-left: 8px; }
   `]
 })
 export class LinkTasksDialogComponent implements OnInit {

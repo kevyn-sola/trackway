@@ -102,16 +102,27 @@ import { SharedLink } from '../../models/roadmap.model';
     </mat-dialog-actions>
   `,
   styles: [`
-    mat-dialog-content { min-width: 500px; }
-    .create-section h3, .links-section h3 { margin: 0 0 12px; font-size: 15px; color: #333; }
+    h2 { font-weight: 600; letter-spacing: -0.02em; }
+    mat-dialog-content { min-width: 520px; padding-top: 5px !important; }
+    mat-dialog-actions { padding: 12px 24px 16px; }
+    .create-section h3, .links-section h3 {
+      margin: 0 0 12px;
+      font-size: 13px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
     .full-width { width: 100%; }
     .divider { margin: 20px 0; }
 
     .link-card {
       display: flex; align-items: flex-start; gap: 8px;
-      padding: 12px; margin-bottom: 8px; border-radius: 8px;
-      background: #f8f9fa; border: 1px solid #e0e0e0;
+      padding: 12px; margin-bottom: 8px;
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: border-color var(--transition);
     }
+    .link-card:hover { border-color: var(--border-hover); }
     .link-card.revoked { opacity: 0.5; }
     .link-info { flex: 1; min-width: 0; }
     .link-url {
@@ -120,17 +131,22 @@ import { SharedLink } from '../../models/roadmap.model';
     }
     .link-url:hover .copy-icon { opacity: 1; }
     .token {
-      font-family: monospace; font-size: 13px;
-      color: #1976d2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace; font-size: 13px;
+      color: var(--accent-hover);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .copy-icon { font-size: 16px; width: 16px; height: 16px; opacity: 0.3; transition: opacity 0.2s; }
-    .small-icon { font-size: 18px; width: 18px; height: 18px; color: #666; }
+    .copy-icon {
+      font-size: 16px; width: 16px; height: 16px;
+      opacity: 0.4; transition: opacity var(--transition);
+      color: var(--text-secondary);
+    }
+    .small-icon { font-size: 18px; width: 18px; height: 18px; color: var(--text-secondary); }
     .tiny-icon { font-size: 14px; width: 14px; height: 14px; }
     .link-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-    .created { font-size: 12px; color: #999; }
-    .revoked-chip { --mdc-chip-elevated-container-color: #ffcdd2; }
+    .created { font-size: 12px; color: var(--text-muted); }
+    .revoked-chip { --mdc-chip-elevated-container-color: rgba(239,68,68,0.15); color: #f87171 !important; }
     .link-actions { display: flex; flex-direction: column; }
-    .hint { color: #999; font-size: 14px; }
+    .hint { color: var(--text-muted); font-size: 13px; }
   `]
 })
 export class ShareDialogComponent implements OnInit {

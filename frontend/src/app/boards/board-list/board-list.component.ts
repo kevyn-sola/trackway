@@ -15,8 +15,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSelectModule } from '@angular/material/select';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { BoardService } from '../../shared/services/board.service';
-import { RoadmapService } from '../../shared/services/roadmap.service';
-import { Board } from '../../models/board.model';
+import { Board, BoardRequest } from '../../models/board.model';
 import { BoardEditDialogComponent } from '../board-edit-dialog/board-edit-dialog.component';
 
 @Component({
@@ -107,7 +106,10 @@ import { BoardEditDialogComponent } from '../board-edit-dialog/board-edit-dialog
                     </div>
                   }
                   <mat-card-header>
-                    <mat-card-title>{{ board.name }}</mat-card-title>
+                    <mat-card-title>
+                      {{ board.name }}
+                      <span class="count-badge" title="Nombre de taches">{{ board.taskCount ?? 0 }}</span>
+                    </mat-card-title>
                     <span class="spacer"></span>
                     <button mat-icon-button [matMenuTriggerFor]="boardMenu" (click)="$event.stopPropagation()">
                       <mat-icon>more_vert</mat-icon>
@@ -181,10 +183,16 @@ import { BoardEditDialogComponent } from '../board-edit-dialog/board-edit-dialog
       background: rgba(255,255,255,0.92); border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
     .card-image {
-      width: 100%; max-height: 160px; object-fit: contain;
+      width: 100%; height: 80px; object-fit: contain;
       border-radius: var(--radius-md);
     }
     mat-card-header { display: flex; align-items: center; }
+    mat-card-title { display: inline-flex; align-items: center; gap: 8px; }
+    .count-badge {
+      font-size: 11px; font-weight: 600; line-height: 1;
+      padding: 2px 8px; border-radius: 10px;
+      background: var(--accent-subtle); color: var(--accent);
+    }
     .spacer { flex: 1; }
     .owner { color: var(--text-muted); font-size: 12px; }
     mat-card-content p { color: var(--text-secondary); font-size: 13px; margin: 4px 0 8px; }
@@ -210,7 +218,6 @@ export class BoardListComponent implements OnInit {
 
   constructor(
     private boardService: BoardService,
-    private roadmapService: RoadmapService,
     private fb: FormBuilder,
     private router: Router,
     private snackBar: MatSnackBar,
@@ -280,23 +287,22 @@ export class BoardListComponent implements OnInit {
     const { name, description, category, logo, createRoadmap, clientName, roadmapDescription } = this.form.value;
     const boardLogo = logo?.trim() || undefined;
     const boardCategory = category?.trim() || undefined;
-    this.boardService.createBoard({ name, description, logo: boardLogo, category: boardCategory }).subscribe({
+
+    const request: BoardRequest = { name, description, logo: boardLogo, category: boardCategory };
+    if (createRoadmap) {
+      request.createLinkedRoadmap = true;
+      request.clientName = clientName?.trim() || name;
+      request.roadmapDescription = roadmapDescription?.trim() || description;
+    }
+
+    this.boardService.createBoard(request).subscribe({
       next: (board) => {
         this.boards.push(board);
         this.buildGroups();
         this.showCreate = false;
         this.form.reset();
-
-        if (createRoadmap) {
-          const rmName = clientName?.trim() || name;
-          const rmDesc = roadmapDescription?.trim() || description;
-          this.roadmapService.createRoadmap({ clientName: rmName, description: rmDesc, clientLogo: boardLogo }).subscribe({
-            next: () => this.snackBar.open('Board et roadmap crees', 'OK', { duration: 2000 }),
-            error: () => this.snackBar.open('Board cree, erreur pour la roadmap', 'Fermer', { duration: 3000 })
-          });
-        } else {
-          this.snackBar.open('Board cree', 'OK', { duration: 2000 });
-        }
+        const msg = createRoadmap ? 'Board et roadmap lies crees' : 'Board cree';
+        this.snackBar.open(msg, 'OK', { duration: 2000 });
       },
       error: () => this.snackBar.open('Erreur lors de la creation', 'Fermer', { duration: 3000 })
     });

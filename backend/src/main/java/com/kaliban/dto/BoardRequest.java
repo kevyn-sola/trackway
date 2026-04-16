@@ -18,4 +18,10 @@ public class BoardRequest {
     private String category;
 
     private Set<Long> memberIds;
+
+    private Boolean createLinkedRoadmap;
+
+    private String clientName;
+
+    private String roadmapDescription;
 }
