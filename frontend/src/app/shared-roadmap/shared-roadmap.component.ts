@@ -9,10 +9,11 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatCardModule } from '@angular/material/card';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RoadmapService } from '../shared/services/roadmap.service';
-import { Roadmap, RoadmapItem } from '../models/roadmap.model';
+import { Roadmap, RoadmapItem, RoadmapItemStatus, RoadmapItemCategory } from '../models/roadmap.model';
 
 @Component({
   selector: 'app-shared-roadmap',
@@ -21,7 +22,7 @@ import { Roadmap, RoadmapItem } from '../models/roadmap.model';
     CommonModule, FormsModule,
     MatButtonModule, MatIconModule, MatChipsModule,
     MatProgressBarModule, MatProgressSpinnerModule,
-    MatFormFieldModule, MatInputModule, MatCardModule, MatTooltipModule
+    MatFormFieldModule, MatInputModule, MatSelectModule, MatCardModule, MatTooltipModule
   ],
   template: `
     @if (loading) {
@@ -72,9 +73,35 @@ import { Roadmap, RoadmapItem } from '../models/roadmap.model';
           </div>
         </header>
 
+        <!-- Filters -->
+        @if (roadmap.items.length > 0) {
+          <mat-card class="filters-card">
+            <div class="filters-container">
+              <mat-form-field appearance="outline" class="filter-field">
+                <mat-label>Categorie</mat-label>
+                <mat-select [(ngModel)]="selectedCategory" (selectionChange)="applyFilters()">
+                  <mat-option [value]="null">Toutes les categories</mat-option>
+                  <mat-option value="FONCTIONNALITE">Fonctionnalite</mat-option>
+                  <mat-option value="AMELIORATION">Amelioration</mat-option>
+                  <mat-option value="CORRECTIF">Correctif</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="filter-field">
+                <mat-label>Etat</mat-label>
+                <mat-select [(ngModel)]="selectedStatus" (selectionChange)="applyFilters()">
+                  <mat-option [value]="null">Tous les etats</mat-option>
+                  <mat-option value="PLANIFIE">Planifie</mat-option>
+                  <mat-option value="EN_COURS">En cours</mat-option>
+                  <mat-option value="LIVRE">Livre</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </mat-card>
+        }
+
         <!-- Timeline -->
         <div class="timeline">
-          @for (item of roadmap.items; track item.id) {
+          @for (item of filteredItems; track item.id) {
             <div class="timeline-item">
               <div class="timeline-marker" [class]="'status-' + item.status.toLowerCase()"></div>
               <div class="timeline-content">
@@ -160,9 +187,20 @@ import { Roadmap, RoadmapItem } from '../models/roadmap.model';
     .shared-page { max-width: 900px; margin: 0 auto; padding: 40px 16px; }
 
     .shared-header {
-      margin-bottom: 40px; padding-bottom: 24px;
+      margin-bottom: 32px; padding-bottom: 24px;
       border-bottom: 1px solid var(--border-default);
     }
+
+    .filters-card {
+      margin-bottom: 32px;
+      background: var(--bg-card) !important;
+      border: 1px solid var(--border-default) !important;
+      padding: 16px;
+    }
+    .filters-container {
+      display: flex; gap: 12px; flex-wrap: wrap;
+    }
+    .filter-field { flex: 1; min-width: 200px; }
     .client-info { display: flex; align-items: center; gap: 16px; }
     .client-img {
       max-height: 64px; max-width: 220px; object-fit: contain; border-radius: 12px;
@@ -177,7 +215,7 @@ import { Roadmap, RoadmapItem } from '../models/roadmap.model';
     .client-info h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
     .description { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; }
 
-    .timeline { max-width: 800px; margin: 0 auto; }
+    .timeline { max-width: 900px; margin: 0 auto; }
 
     .timeline-item {
       display: flex; gap: 16px; margin-bottom: 8px;
@@ -246,6 +284,8 @@ import { Roadmap, RoadmapItem } from '../models/roadmap.model';
       .client-info { gap: 12px; }
       .client-info h1 { font-size: 22px; }
       .client-avatar { width: 44px; height: 44px; font-size: 20px; }
+      .filters-container { flex-direction: column; }
+      .filter-field { min-width: auto; }
       .timeline-item { padding: 14px; gap: 12px; }
       .item-header { flex-direction: column; }
     }
@@ -253,11 +293,14 @@ import { Roadmap, RoadmapItem } from '../models/roadmap.model';
 })
 export class SharedRoadmapComponent implements OnInit {
   roadmap: Roadmap | null = null;
+  filteredItems: RoadmapItem[] = [];
   loading = true;
   error: string | null = null;
   passwordRequired = false;
   password = '';
   passwordError: string | null = null;
+  selectedCategory: RoadmapItemCategory | null = null;
+  selectedStatus: RoadmapItemStatus | null = null;
   private token = '';
 
   categoryLabels: Record<string, string> = {
@@ -290,6 +333,7 @@ export class SharedRoadmapComponent implements OnInit {
           this.loading = false;
         } else {
           this.roadmap = response;
+          this.applyFilters();
           this.loading = false;
         }
       },
@@ -305,11 +349,21 @@ export class SharedRoadmapComponent implements OnInit {
     this.roadmapService.accessSharedRoadmap(this.token, this.password).subscribe({
       next: (roadmap) => {
         this.roadmap = roadmap;
+        this.applyFilters();
         this.passwordRequired = false;
       },
       error: (err) => {
         this.passwordError = err.error?.error || 'Mot de passe incorrect';
       }
+    });
+  }
+
+  applyFilters(): void {
+    if (!this.roadmap) return;
+    this.filteredItems = this.roadmap.items.filter(item => {
+      const matchCategory = !this.selectedCategory || item.category === this.selectedCategory;
+      const matchStatus = !this.selectedStatus || item.status === this.selectedStatus;
+      return matchCategory && matchStatus;
     });
   }
 }

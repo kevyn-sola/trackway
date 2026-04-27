@@ -11,6 +11,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatSelectModule } from '@angular/material/select';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { RoadmapService } from '../../shared/services/roadmap.service';
 import { Roadmap } from '../../models/roadmap.model';
 import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-dialog.component';
@@ -21,7 +23,8 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
   imports: [
     CommonModule, ReactiveFormsModule,
     MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule,
-    MatInputModule, MatProgressSpinnerModule, MatSnackBarModule, MatMenuModule, MatDialogModule
+    MatInputModule, MatProgressSpinnerModule, MatSnackBarModule, MatMenuModule, MatDialogModule,
+    MatSelectModule, MatAutocompleteModule
   ],
   template: `
     <div class="container">
@@ -44,6 +47,15 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
               <textarea matInput formControlName="description" rows="2"></textarea>
             </mat-form-field>
             <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Categorie (optionnel)</mat-label>
+              <input matInput formControlName="category" [matAutocomplete]="catAuto" />
+              <mat-autocomplete #catAuto="matAutocomplete">
+                @for (cat of existingCategories; track cat) {
+                  <mat-option [value]="cat">{{ cat }}</mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="full-width">
               <mat-label>URL logo client (optionnel)</mat-label>
               <input matInput formControlName="clientLogo" />
             </mat-form-field>
@@ -55,51 +67,90 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
         </mat-card>
       }
 
+      <!-- Filters -->
+      @if (!loading && roadmaps.length > 0) {
+        <mat-card class="filters-card">
+          <div class="filters-container">
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Rechercher par client</mat-label>
+              <input matInput (input)="onSearchChange($event)" placeholder="Nom du client..." />
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Categorie</mat-label>
+              <mat-select (selectionChange)="onCategoryChange($event)">
+                <mat-option [value]="null">Toutes les categories</mat-option>
+                @for (cat of existingCategories; track cat) {
+                  <mat-option [value]="cat">{{ cat }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Board lie</mat-label>
+              <mat-select (selectionChange)="onBoardChange($event)">
+                <mat-option [value]="null">Tous les boards</mat-option>
+                @for (board of linkedBoards; track board) {
+                  <mat-option [value]="board">{{ board }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </mat-card>
+      }
+
       @if (loading) {
         <div class="spinner-wrapper"><mat-spinner></mat-spinner></div>
+      } @else if (filteredGroupedRoadmaps.length === 0) {
+        <p class="empty">Aucune roadmap. Creez-en une pour commencer !</p>
       } @else {
-        <div class="grid">
-          @for (rm of roadmaps; track rm.id) {
-            <mat-card class="rm-card" (click)="open(rm)">
-              @if (rm.clientLogo) {
-              <div class="card-image-wrapper">
-                <img [src]="rm.clientLogo" class="card-image" alt="" />
-              </div>
-            }
-            <mat-card-header>
-                @if (!rm.clientLogo) {
-                  <div class="client-avatar">{{ rm.clientName[0] }}</div>
+        @for (group of filteredGroupedRoadmaps; track group.category) {
+          <div class="category-group">
+            <div class="category-header">
+              <span class="category-label">{{ group.category }}</span>
+              <span class="category-count">{{ group.roadmaps.length }}</span>
+            </div>
+            <div class="grid">
+              @for (rm of group.roadmaps; track rm.id) {
+                <mat-card class="rm-card" (click)="open(rm)">
+                  @if (rm.clientLogo) {
+                  <div class="card-image-wrapper">
+                    <img [src]="rm.clientLogo" class="card-image" alt="" />
+                  </div>
                 }
-                <mat-card-title>
-                  {{ rm.clientName }}
-                  <span class="count-badge" title="Nombre d'items">{{ rm.itemCount ?? 0 }}</span>
-                </mat-card-title>
-                <span class="spacer"></span>
-                <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
-                  <mat-icon>more_vert</mat-icon>
-                </button>
-                <mat-menu #menu="matMenu">
-                  <button mat-menu-item (click)="onEdit(rm)">
-                    <mat-icon>edit</mat-icon> Modifier
-                  </button>
-                  <button mat-menu-item (click)="onDelete(rm)">
-                    <mat-icon color="warn">delete</mat-icon> Supprimer
-                  </button>
-                </mat-menu>
-              </mat-card-header>
-              <mat-card-content>
-                <p>{{ rm.description || 'Aucune description' }}</p>
-                @if (rm.linkedBoardName) {
-                  <small class="linked-badge">
-                    <mat-icon class="linked-icon">link</mat-icon> Lie a {{ rm.linkedBoardName }}
-                  </small>
-                }
-              </mat-card-content>
-            </mat-card>
-          } @empty {
-            <p class="empty">Aucune roadmap. Creez-en une pour commencer !</p>
-          }
-        </div>
+                <mat-card-header>
+                    @if (!rm.clientLogo) {
+                      <div class="client-avatar">{{ rm.clientName[0] }}</div>
+                    }
+                    <mat-card-title>
+                      {{ rm.clientName }}
+                      <span class="count-badge" title="Nombre d'items">{{ rm.itemCount ?? 0 }}</span>
+                    </mat-card-title>
+                    <span class="spacer"></span>
+                    <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+                    <mat-menu #menu="matMenu">
+                      <button mat-menu-item (click)="onEdit(rm)">
+                        <mat-icon>edit</mat-icon> Modifier
+                      </button>
+                      <button mat-menu-item (click)="onDelete(rm)">
+                        <mat-icon color="warn">delete</mat-icon> Supprimer
+                      </button>
+                    </mat-menu>
+                  </mat-card-header>
+                  <mat-card-content>
+                    <p>{{ rm.description || 'Aucune description' }}</p>
+                    @if (rm.linkedBoardName) {
+                      <small class="linked-badge">
+                        <mat-icon class="linked-icon">link</mat-icon> Lie a {{ rm.linkedBoardName }}
+                      </small>
+                    }
+                  </mat-card-content>
+                </mat-card>
+              }
+            </div>
+          </div>
+        }
       }
     </div>
   `,
@@ -111,8 +162,32 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
       h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
     }
     .create-card { padding: 20px; margin-bottom: 24px; }
+    .filters-card {
+      padding: 16px; margin-bottom: 24px;
+      background: var(--bg-card) !important;
+      border: 1px solid var(--border-default) !important;
+    }
+    .filters-container {
+      display: flex; gap: 12px; flex-wrap: wrap;
+    }
+    .filter-field { flex: 1; min-width: 200px; }
     .full-width { width: 100%; }
     .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .category-group { margin-bottom: 28px; }
+    .category-header {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 12px; padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .category-label {
+      font-size: 13px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-secondary);
+    }
+    .category-count {
+      font-size: 11px; font-weight: 500;
+      padding: 1px 8px; border-radius: 10px;
+      background: var(--accent-subtle); color: var(--accent);
+    }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
     .rm-card {
       cursor: pointer; transition: all var(--transition);
@@ -158,15 +233,23 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
       .header { flex-direction: column; align-items: stretch; gap: 12px;
         h2 { font-size: 18px; }
       }
+      .filters-container { flex-direction: column; }
+      .filter-field { min-width: auto; }
       .grid { grid-template-columns: 1fr; }
     }
   `]
 })
 export class RoadmapListComponent implements OnInit {
   roadmaps: Roadmap[] = [];
+  filteredGroupedRoadmaps: { category: string; roadmaps: Roadmap[] }[] = [];
+  existingCategories: string[] = [];
+  linkedBoards: string[] = [];
   loading = true;
   showCreate = false;
   form: FormGroup;
+  searchTerm = '';
+  selectedCategory: string | null = null;
+  selectedBoard: string | null = null;
 
   constructor(
     private roadmapService: RoadmapService,
@@ -178,6 +261,7 @@ export class RoadmapListComponent implements OnInit {
     this.form = this.fb.group({
       clientName: ['', Validators.required],
       description: [''],
+      category: [''],
       clientLogo: ['']
     });
   }
@@ -189,17 +273,82 @@ export class RoadmapListComponent implements OnInit {
   load(): void {
     this.loading = true;
     this.roadmapService.getRoadmaps().subscribe({
-      next: (data) => { this.roadmaps = data.sort((a, b) => a.clientName.localeCompare(b.clientName)); this.loading = false; },
+      next: (data) => {
+        this.roadmaps = data;
+        this.buildFilters();
+        this.applyFilters();
+        this.loading = false;
+      },
       error: () => { this.loading = false; }
     });
   }
 
+  private buildFilters(): void {
+    this.existingCategories = [...new Set(
+      this.roadmaps.map(r => r.category).filter((c): c is string => !!c)
+    )].sort();
+
+    this.linkedBoards = [...new Set(
+      this.roadmaps.map(r => r.linkedBoardName).filter((b): b is string => !!b)
+    )].sort();
+  }
+
+  private applyFilters(): void {
+    let filtered = this.roadmaps.filter(rm => {
+      const matchSearch = !this.searchTerm || rm.clientName.toLowerCase().includes(this.searchTerm.toLowerCase());
+      const matchCategory = !this.selectedCategory || rm.category === this.selectedCategory;
+      const matchBoard = !this.selectedBoard || rm.linkedBoardName === this.selectedBoard;
+      return matchSearch && matchCategory && matchBoard;
+    });
+
+    const map = new Map<string, Roadmap[]>();
+    for (const rm of filtered) {
+      const cat = rm.category?.trim() || '';
+      if (!map.has(cat)) map.set(cat, []);
+      map.get(cat)!.push(rm);
+    }
+
+    for (const rms of map.values()) {
+      rms.sort((a, b) => a.clientName.localeCompare(b.clientName, 'fr'));
+    }
+
+    const sorted = [...map.entries()].sort((a, b) => {
+      if (!a[0] && b[0]) return 1;
+      if (a[0] && !b[0]) return -1;
+      return a[0].localeCompare(b[0], 'fr');
+    });
+
+    this.filteredGroupedRoadmaps = sorted.map(([cat, rms]) => ({
+      category: cat || 'Sans categorie',
+      roadmaps: rms
+    }));
+  }
+
+  onSearchChange(event: Event): void {
+    this.searchTerm = (event.target as HTMLInputElement).value;
+    this.applyFilters();
+  }
+
+  onCategoryChange(event: any): void {
+    this.selectedCategory = event.value;
+    this.applyFilters();
+  }
+
+  onBoardChange(event: any): void {
+    this.selectedBoard = event.value;
+    this.applyFilters();
+  }
+
   onCreate(): void {
     if (this.form.invalid) return;
-    this.roadmapService.createRoadmap(this.form.value).subscribe({
+    const { clientName, description, category, clientLogo } = this.form.value;
+    const logo = clientLogo?.trim() || undefined;
+    const cat = category?.trim() || undefined;
+    this.roadmapService.createRoadmap({ clientName, description, category: cat, clientLogo: logo }).subscribe({
       next: (rm) => {
         this.roadmaps.push(rm);
-        this.roadmaps.sort((a, b) => a.clientName.localeCompare(b.clientName));
+        this.buildFilters();
+        this.applyFilters();
         this.showCreate = false;
         this.form.reset();
         this.snackBar.open('Roadmap creee', 'OK', { duration: 2000 });
@@ -215,14 +364,15 @@ export class RoadmapListComponent implements OnInit {
   onEdit(rm: Roadmap): void {
     const ref = this.dialog.open(RoadmapEditDialogComponent, {
       width: '520px',
-      data: { roadmap: rm }
+      data: { roadmap: rm, existingCategories: this.existingCategories }
     });
     ref.afterClosed().subscribe(result => {
       if (result) {
         const idx = this.roadmaps.findIndex(r => r.id === rm.id);
         if (idx !== -1) {
           this.roadmaps[idx] = { ...this.roadmaps[idx], ...result };
-          this.roadmaps.sort((a, b) => a.clientName.localeCompare(b.clientName));
+          this.buildFilters();
+          this.applyFilters();
         }
       }
     });
@@ -233,6 +383,8 @@ export class RoadmapListComponent implements OnInit {
     this.roadmapService.deleteRoadmap(rm.id).subscribe({
       next: () => {
         this.roadmaps = this.roadmaps.filter(r => r.id !== rm.id);
+        this.buildFilters();
+        this.applyFilters();
         this.snackBar.open('Roadmap supprimee', 'OK', { duration: 2000 });
       },
       error: () => this.snackBar.open('Erreur', 'Fermer', { duration: 3000 })

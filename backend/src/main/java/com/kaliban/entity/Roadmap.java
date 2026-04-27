@@ -27,6 +27,8 @@ public class Roadmap {
 
     private String description;
 
+    private String category;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
     private User owner;

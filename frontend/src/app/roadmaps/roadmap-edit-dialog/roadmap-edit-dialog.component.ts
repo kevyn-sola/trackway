@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { RoadmapService } from '../../shared/services/roadmap.service';
 import { Roadmap } from '../../models/roadmap.model';
@@ -16,7 +17,7 @@ import { Roadmap } from '../../models/roadmap.model';
   imports: [
     CommonModule, ReactiveFormsModule,
     MatDialogModule, MatButtonModule, MatFormFieldModule,
-    MatInputModule, MatIconModule, MatSnackBarModule
+    MatInputModule, MatIconModule, MatAutocompleteModule, MatSnackBarModule
   ],
   template: `
     <h2 mat-dialog-title>Modifier la roadmap</h2>
@@ -30,6 +31,16 @@ import { Roadmap } from '../../models/roadmap.model';
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Description</mat-label>
           <textarea matInput formControlName="description" rows="3"></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Categorie (optionnel)</mat-label>
+          <input matInput formControlName="category" [matAutocomplete]="catAuto" />
+          <mat-autocomplete #catAuto="matAutocomplete">
+            @for (cat of existingCategories; track cat) {
+              <mat-option [value]="cat">{{ cat }}</mat-option>
+            }
+          </mat-autocomplete>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
@@ -55,18 +66,21 @@ import { Roadmap } from '../../models/roadmap.model';
 export class RoadmapEditDialogComponent {
   form: FormGroup;
   saving = false;
+  existingCategories: string[] = [];
 
   constructor(
-    @Inject(MAT_DIALOG_DATA) public data: { roadmap: Roadmap },
+    @Inject(MAT_DIALOG_DATA) public data: { roadmap: Roadmap; existingCategories?: string[] },
     private dialogRef: MatDialogRef<RoadmapEditDialogComponent>,
     private fb: FormBuilder,
     private roadmapService: RoadmapService,
     private snackBar: MatSnackBar
   ) {
     const rm = data.roadmap;
+    this.existingCategories = data.existingCategories || [];
     this.form = this.fb.group({
       clientName: [rm.clientName, Validators.required],
       description: [rm.description || ''],
+      category: [rm.category || ''],
       clientLogo: [rm.clientLogo || '']
     });
   }

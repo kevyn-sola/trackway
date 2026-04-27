@@ -16,6 +16,7 @@ public class RoadmapResponse {
     private String clientName;
     private String clientLogo;
     private String description;
+    private String category;
     private UserResponse owner;
     private List<RoadmapItemResponse> items;
     private Long linkedBoardId;
@@ -29,6 +30,7 @@ public class RoadmapResponse {
                 .clientName(roadmap.getClientName())
                 .clientLogo(roadmap.getClientLogo())
                 .description(roadmap.getDescription())
+                .category(roadmap.getCategory())
                 .owner(UserResponse.from(roadmap.getOwner()))
                 .items(roadmap.getItems().stream().map(RoadmapItemResponse::from).toList())
                 .linkedBoardId(roadmap.getLinkedBoard() != null ? roadmap.getLinkedBoard().getId() : null)
@@ -44,6 +46,7 @@ public class RoadmapResponse {
                 .clientName(roadmap.getClientName())
                 .clientLogo(roadmap.getClientLogo())
                 .description(roadmap.getDescription())
+                .category(roadmap.getCategory())
                 .owner(UserResponse.from(roadmap.getOwner()))
                 .linkedBoardId(roadmap.getLinkedBoard() != null ? roadmap.getLinkedBoard().getId() : null)
                 .linkedBoardName(roadmap.getLinkedBoard() != null ? roadmap.getLinkedBoard().getName() : null)

@@ -38,6 +38,7 @@ public class RoadmapService {
                 .clientName(request.getClientName())
                 .clientLogo(request.getClientLogo())
                 .description(request.getDescription())
+                .category(request.getCategory())
                 .owner(user)
                 .build();
         roadmapRepository.save(roadmap);
@@ -56,6 +57,7 @@ public class RoadmapService {
         roadmap.setClientName(request.getClientName());
         roadmap.setClientLogo(request.getClientLogo());
         roadmap.setDescription(request.getDescription());
+        roadmap.setCategory(request.getCategory());
         roadmapRepository.save(roadmap);
         return RoadmapResponse.from(roadmap);
     }

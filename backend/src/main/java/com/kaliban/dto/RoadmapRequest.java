@@ -12,4 +12,6 @@ public class RoadmapRequest {
     private String clientLogo;
 
     private String description;
+
+    private String category;
 }

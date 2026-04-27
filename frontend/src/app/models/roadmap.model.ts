@@ -38,6 +38,7 @@ export interface Roadmap {
   clientName: string;
   clientLogo: string | null;
   description: string;
+  category?: string;
   owner: User;
   items: RoadmapItem[];
   linkedBoardId: number | null;
@@ -50,6 +51,7 @@ export interface RoadmapRequest {
   clientName: string;
   clientLogo?: string;
   description?: string;
+  category?: string;
 }
 
 export interface RoadmapItemRequest {

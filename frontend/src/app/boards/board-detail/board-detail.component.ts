@@ -16,6 +16,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { BoardService } from '../../shared/services/board.service';
 import { Board, BoardColumn, Priority, TaskItem, ActivityLog } from '../../models/board.model';
+import { RoadmapItemCategory } from '../../models/roadmap.model';
 import { TaskDialogComponent } from '../task-dialog/task-dialog.component';
 import { BoardEditDialogComponent } from '../board-edit-dialog/board-edit-dialog.component';
 
@@ -53,6 +54,20 @@ import { BoardEditDialogComponent } from '../board-edit-dialog/board-edit-dialog
             }
           </mat-select>
         </mat-form-field>
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Categorie</mat-label>
+          <mat-select [(ngModel)]="filterCategory" (ngModelChange)="applyFilters()">
+            <mat-option [value]="null">Toutes</mat-option>
+            @for (c of categories; track c) {
+              <mat-option [value]="c">{{ categoryLabel(c) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button mat-icon-button (click)="showCategoryOnCard = !showCategoryOnCard"
+                [class.active-btn]="showCategoryOnCard"
+                matTooltip="Afficher les categories sur les cartes">
+          <mat-icon>label</mat-icon>
+        </button>
         <button mat-icon-button (click)="toggleActivity()" [class.active-btn]="showActivity"
                 matTooltip="Historique d'activite">
           <mat-icon>history</mat-icon>
@@ -125,6 +140,11 @@ import { BoardEditDialogComponent } from '../board-edit-dialog/board-edit-dialog
                       <mat-chip [class]="'priority-' + task.priority.toLowerCase()" highlighted>
                         {{ task.priority }}
                       </mat-chip>
+                      @if (showCategoryOnCard && task.category) {
+                        <mat-chip [class]="'category-' + task.category.toLowerCase()" highlighted>
+                          {{ categoryLabel(task.category) }}
+                        </mat-chip>
+                      }
                     </mat-chip-set>
                     @if (task.dueDate) {
                       <span class="due-date" [class.overdue]="isOverdue(task)">
@@ -287,6 +307,18 @@ import { BoardEditDialogComponent } from '../board-edit-dialog/board-edit-dialog
       --mdc-chip-elevated-container-color: rgba(239,68,68,0.12);
       --mdc-chip-label-text-color: #f87171;
     }
+    .category-fonctionnalite {
+      --mdc-chip-elevated-container-color: rgba(99,102,241,0.12);
+      --mdc-chip-label-text-color: #818cf8;
+    }
+    .category-amelioration {
+      --mdc-chip-elevated-container-color: rgba(20,184,166,0.12);
+      --mdc-chip-label-text-color: #2dd4bf;
+    }
+    .category-correctif {
+      --mdc-chip-elevated-container-color: rgba(239,68,68,0.12);
+      --mdc-chip-label-text-color: #f87171;
+    }
     .due-date {
       font-size: 11px; color: var(--text-muted);
       display: flex; align-items: center; gap: 2px;
@@ -356,8 +388,11 @@ export class BoardDetailComponent implements OnInit {
   board: Board | null = null;
   loading = true;
   priorities = Object.values(Priority);
+  categories = Object.values(RoadmapItemCategory);
   searchText = '';
   filterPriority: Priority | null = null;
+  filterCategory: RoadmapItemCategory | null = null;
+  showCategoryOnCard = true;
   editingColumnId: number | null = null;
   editingColumnName = '';
   showActivity = false;
@@ -417,8 +452,20 @@ export class BoardDetailComponent implements OnInit {
       if (this.filterPriority) {
         tasks = tasks.filter(t => t.priority === this.filterPriority);
       }
+      if (this.filterCategory) {
+        tasks = tasks.filter(t => t.category === this.filterCategory);
+      }
       this.filteredTasksCache.set(column.id, tasks);
     }
+  }
+
+  categoryLabel(c: RoadmapItemCategory): string {
+    const labels: Record<RoadmapItemCategory, string> = {
+      [RoadmapItemCategory.FONCTIONNALITE]: 'Fonctionnalite',
+      [RoadmapItemCategory.AMELIORATION]: 'Amelioration',
+      [RoadmapItemCategory.CORRECTIF]: 'Correctif'
+    };
+    return labels[c] ?? c;
   }
 
   isOverdue(task: TaskItem): boolean {
