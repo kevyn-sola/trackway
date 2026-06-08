@@ -24,7 +24,7 @@ import { Notification } from '../../models/board.model';
     <nav class="navbar">
       <div class="nav-left">
         <span class="brand" routerLink="/">
-          <span class="brand-icon">K</span>
+          <span class="brand-icon">Tr</span>
           <span class="brand-text">Trackway</span>
         </span>
       </div>

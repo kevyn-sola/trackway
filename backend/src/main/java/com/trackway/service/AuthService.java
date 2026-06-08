@@ -47,7 +47,7 @@ public class AuthService {
         );
 
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("Utilisateur non trouve"));
+                .orElseThrow(() -> new RuntimeException("Erreur interne lors de la récupération de l'utilisateur"));
 
         String token = jwtService.generateToken(user);
         return buildAuthResponse(user, token);

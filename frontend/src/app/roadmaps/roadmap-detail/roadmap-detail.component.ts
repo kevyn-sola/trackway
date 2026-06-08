@@ -177,18 +177,18 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
       padding: 16px; border-radius: var(--radius-md);
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      cursor: grab; transition: all var(--transition);
+      cursor: grab; transition: border-color var(--transition);
     }
     .timeline-item:hover {
       border-color: var(--border-hover);
-      transform: translateY(-1px);
     }
     .cdk-drag-preview {
       box-shadow: 0 8px 32px rgba(0,0,0,0.5);
       border-radius: var(--radius-md);
       border: 1px solid var(--accent) !important;
     }
-    .cdk-drag-placeholder { opacity: 0.2; }
+    .cdk-drag-placeholder { opacity: 0.15; }
+    .cdk-drag-animating { transition: transform 0ms !important; }
 
     .timeline-marker {
       width: 14px; height: 14px; border-radius: 50%; margin-top: 4px; flex-shrink: 0;

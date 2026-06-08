@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/kaliban
-    username: kaliban
-    password: kaliban
+    url: jdbc:postgresql://localhost:5432/trackway
+    username: trackway
+    password: trackway
   jpa:
     hibernate:
       ddl-auto: update

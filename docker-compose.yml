@@ -2,13 +2,18 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: trackway
-      POSTGRES_USER: trackway
-      POSTGRES_PASSWORD: trackway
+      POSTGRES_DB: ${DB_NAME:-trackway}
+      POSTGRES_USER: ${DB_USER:-trackway}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-trackway}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   pgdata:

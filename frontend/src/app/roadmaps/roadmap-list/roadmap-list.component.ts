@@ -219,6 +219,7 @@ import { RoadmapEditDialogComponent } from '../roadmap-edit-dialog/roadmap-edit-
       background: linear-gradient(135deg, #8b5cf6, #6d28d9);
       color: white; display: flex;
       align-items: center; justify-content: center; font-weight: 700; font-size: 16px;
+      order: -1;
     }
     mat-card-content p { color: var(--text-secondary); font-size: 13px; margin: 4px 0 0; }
     .linked-badge {

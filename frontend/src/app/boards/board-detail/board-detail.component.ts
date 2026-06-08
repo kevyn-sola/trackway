@@ -125,7 +125,7 @@ import { BoardEditDialogComponent } from '../board-edit-dialog/board-edit-dialog
                  cdkDropList
                  [cdkDropListData]="getFilteredTasks(column)"
                  [id]="'col-' + column.id"
-                 [cdkDropListConnectedTo]="getConnectedLists()"
+                 [cdkDropListConnectedTo]="connectedLists"
                  (cdkDropListDropped)="onDrop($event, column)">
               @for (task of getFilteredTasks(column); track task.id) {
                 <div class="task-card" cdkDrag [cdkDragData]="task">
@@ -272,19 +272,18 @@ import { BoardEditDialogComponent } from '../board-edit-dialog/board-edit-dialog
       background: var(--bg-card); border-radius: var(--radius-md);
       border: 1px solid var(--border-subtle);
       padding: 12px; margin-bottom: 8px; cursor: grab;
-      transition: all var(--transition);
+      transition: border-color var(--transition);
     }
     .task-card:hover {
       border-color: var(--border-hover);
-      transform: translateY(-1px);
     }
     .cdk-drag-preview {
       box-shadow: 0 8px 32px rgba(0,0,0,0.5);
       border-radius: var(--radius-md);
       border: 1px solid var(--accent) !important;
     }
-    .cdk-drag-placeholder { opacity: 0.2; }
-    .cdk-drag-animating { transition: transform 250ms cubic-bezier(0,0,0.2,1); }
+    .cdk-drag-placeholder { opacity: 0.15; }
+    .cdk-drag-animating { transition: transform 0ms !important; }
 
     .task-labels { display: flex; gap: 4px; margin-bottom: 6px; }
     .label-dot { width: 24px; height: 5px; border-radius: 3px; display: inline-block; }
@@ -399,6 +398,7 @@ export class BoardDetailComponent implements OnInit {
   activityLogs: ActivityLog[] = [];
   activityTypeFilter: string | null = null;
   activityUserFilter: number | null = null;
+  connectedLists: string[] = [];
 
   // Cache pour les taches filtrees
   private filteredTasksCache = new Map<number, TaskItem[]>();
@@ -419,17 +419,18 @@ export class BoardDetailComponent implements OnInit {
   loadBoard(id: number): void {
     this.loading = true;
     this.boardService.getBoard(id).subscribe({
-      next: (board) => { this.board = board; this.loading = false; this.applyFilters(); },
+      next: (board) => {
+        this.board = board;
+        this.connectedLists = board.columns.map(c => 'col-' + c.id);
+        this.loading = false;
+        this.applyFilters();
+      },
       error: () => { this.loading = false; this.router.navigate(['/boards']); }
     });
   }
 
   goBack(): void {
     this.router.navigate(['/boards']);
-  }
-
-  getConnectedLists(): string[] {
-    return this.board?.columns.map(c => 'col-' + c.id) ?? [];
   }
 
   getFilteredTasks(column: BoardColumn): TaskItem[] {
@@ -491,7 +492,12 @@ export class BoardDetailComponent implements OnInit {
     // Update positions locally
     sourceColumn.tasks.forEach((t, i) => t.position = i);
     targetColumn.tasks.forEach((t, i) => t.position = i);
-    this.applyFilters();
+
+    // Only update filtered cache if filters are active
+    if (this.searchText || this.filterPriority || this.filterCategory) {
+      this.updateColumnFilters(sourceColumnId);
+      this.updateColumnFilters(targetColumn.id);
+    }
 
     this.boardService.moveTask(this.board.id, task.id, {
       columnId: targetColumn.id,
@@ -502,6 +508,28 @@ export class BoardDetailComponent implements OnInit {
         this.loadBoard(this.board!.id);
       }
     });
+  }
+
+  private updateColumnFilters(columnId: number): void {
+    if (!this.board) return;
+    const column = this.board.columns.find(c => c.id === columnId);
+    if (!column) return;
+
+    let tasks = column.tasks;
+    if (this.searchText) {
+      const search = this.searchText.toLowerCase();
+      tasks = tasks.filter(t =>
+        t.title.toLowerCase().includes(search) ||
+        t.description?.toLowerCase().includes(search)
+      );
+    }
+    if (this.filterPriority) {
+      tasks = tasks.filter(t => t.priority === this.filterPriority);
+    }
+    if (this.filterCategory) {
+      tasks = tasks.filter(t => t.category === this.filterCategory);
+    }
+    this.filteredTasksCache.set(columnId, tasks);
   }
 
   // --- Board ---

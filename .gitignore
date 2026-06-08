@@ -1,8 +1,18 @@
 # Ignore les backups des devs locaux
 /backups
 
+# Environment variables and secrets
+.env
+.env.local
+.env.*.local
+
 # Fichier de configuration avec secrets (clé JWT, etc.)
 backend/src/main/resources/application.yml
+backend/src/main/resources/application-prod.yml
+
+# IDE
+.vscode/
+.idea/
 
 # LLMs
 CLAUDE.md
