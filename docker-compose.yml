@@ -2,9 +2,9 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: kaliban
-      POSTGRES_USER: kaliban
-      POSTGRES_PASSWORD: kaliban
+      POSTGRES_DB: trackway
+      POSTGRES_USER: trackway
+      POSTGRES_PASSWORD: trackway
     ports:
       - "5432:5432"
     volumes:

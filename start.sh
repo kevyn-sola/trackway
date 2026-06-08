@@ -1,10 +1,10 @@
 #!/bin/bash
-# Kaliban - Script de demarrage avec proposition de restauration
+# Trackway - Script de demarrage avec proposition de restauration
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BACKUP_DIR="$SCRIPT_DIR/backups"
 
-echo "=== Kaliban - Demarrage ==="
+echo "=== Trackway - Demarrage ==="
 echo ""
 
 # Demarrer PostgreSQL
@@ -14,7 +14,7 @@ docker compose -f "$SCRIPT_DIR/docker-compose.yml" up -d
 # Attendre que postgres soit pret
 echo -n "Attente de PostgreSQL"
 for i in $(seq 1 15); do
-    if docker exec kaliban-postgres-1 pg_isready -U kaliban -q 2>/dev/null; then
+    if docker exec trackway-postgres-1 pg_isready -U trackway -q 2>/dev/null; then
         echo " OK"
         break
     fi
@@ -23,11 +23,11 @@ for i in $(seq 1 15); do
 done
 
 # Verifier si la base est vide (pas de tables)
-TABLE_COUNT=$(docker exec kaliban-postgres-1 psql -U kaliban -d kaliban -t -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';" 2>/dev/null | tr -d ' ')
+TABLE_COUNT=$(docker exec trackway-postgres-1 psql -U trackway -d trackway -t -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public';" 2>/dev/null | tr -d ' ')
 
 if [ "$TABLE_COUNT" = "0" ] || [ -z "$TABLE_COUNT" ]; then
     # Base vide — proposer une restauration si des backups existent
-    BACKUPS=($(ls -t "$BACKUP_DIR"/kaliban_*.sql 2>/dev/null))
+    BACKUPS=($(ls -t "$BACKUP_DIR"/trackway_*.sql 2>/dev/null))
 
     if [ ${#BACKUPS[@]} -gt 0 ]; then
         echo ""
@@ -45,7 +45,7 @@ if [ "$TABLE_COUNT" = "0" ] || [ -z "$TABLE_COUNT" ]; then
             IDX=$((CHOICE-1))
             if [ $IDX -ge 0 ] && [ $IDX -lt ${#BACKUPS[@]} ]; then
                 echo "Restauration de $(basename "${BACKUPS[$IDX]}")..."
-                docker exec -i kaliban-postgres-1 psql -U kaliban -d kaliban < "${BACKUPS[$IDX]}" > /dev/null 2>&1
+                docker exec -i trackway-postgres-1 psql -U trackway -d trackway < "${BACKUPS[$IDX]}" > /dev/null 2>&1
                 echo "Restauration terminee."
             else
                 echo "Choix invalide, demarrage avec base vide."

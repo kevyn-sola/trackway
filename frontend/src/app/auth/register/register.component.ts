@@ -23,7 +23,7 @@ import { AuthService } from '../../shared/services/auth.service';
       <mat-card class="auth-card">
         <mat-card-header>
           <mat-card-title>Inscription</mat-card-title>
-          <mat-card-subtitle>Creez votre compte Kaliban</mat-card-subtitle>
+          <mat-card-subtitle>Creez votre compte Trackway</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
           <form [formGroup]="form" (ngSubmit)="onSubmit()">

@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.kaliban</groupId>
-    <artifactId>kaliban-backend</artifactId>
+    <groupId>com.trackway</groupId>
+    <artifactId>trackway-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>kaliban-backend</name>
-    <description>Kaliban - Kanban &amp; Roadmap Management</description>
+    <name>trackway-backend</name>
+    <description>Trackway - Kanban &amp; Roadmap Management</description>
 
     <properties>
         <java.version>21</java.version>

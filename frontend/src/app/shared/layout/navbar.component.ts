@@ -25,7 +25,7 @@ import { Notification } from '../../models/board.model';
       <div class="nav-left">
         <span class="brand" routerLink="/">
           <span class="brand-icon">K</span>
-          <span class="brand-text">Kaliban</span>
+          <span class="brand-text">Trackway</span>
         </span>
       </div>
       @if (authService.currentUser$ | async; as user) {

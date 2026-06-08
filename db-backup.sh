@@ -1,11 +1,11 @@
 #!/bin/bash
-# Kaliban - Backup & Restore de la base de donnees PostgreSQL
+# Trackway - Backup & Restore de la base de donnees PostgreSQL
 
 BACKUP_DIR="$(dirname "$0")/backups"
 COMPOSE_FILE="$(dirname "$0")/docker-compose.yml"
-CONTAINER_NAME="kaliban-postgres-1"
-DB_NAME="kaliban"
-DB_USER="kaliban"
+CONTAINER_NAME="trackway-postgres-1"
+DB_NAME="trackway"
+DB_USER="trackway"
 
 mkdir -p "$BACKUP_DIR"
 
@@ -17,7 +17,7 @@ dump() {
     fi
 
     TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-    DUMP_FILE="$BACKUP_DIR/kaliban_${TIMESTAMP}.sql"
+    DUMP_FILE="$BACKUP_DIR/trackway_${TIMESTAMP}.sql"
 
     echo "Dump de la base en cours..."
     docker exec "$CONTAINER_NAME" pg_dump -U "$DB_USER" "$DB_NAME" > "$DUMP_FILE"
@@ -37,7 +37,7 @@ restore() {
 
     if [ -z "$DUMP_FILE" ]; then
         # Lister les backups disponibles
-        BACKUPS=($(ls -t "$BACKUP_DIR"/kaliban_*.sql 2>/dev/null))
+        BACKUPS=($(ls -t "$BACKUP_DIR"/trackway_*.sql 2>/dev/null))
         if [ ${#BACKUPS[@]} -eq 0 ]; then
             echo "Aucun backup trouve dans $BACKUP_DIR/"
             exit 1
@@ -97,7 +97,7 @@ restore() {
 }
 
 list() {
-    BACKUPS=($(ls -t "$BACKUP_DIR"/kaliban_*.sql 2>/dev/null))
+    BACKUPS=($(ls -t "$BACKUP_DIR"/trackway_*.sql 2>/dev/null))
     if [ ${#BACKUPS[@]} -eq 0 ]; then
         echo "Aucun backup."
         return
@@ -121,7 +121,7 @@ usage() {
     echo "Exemples :"
     echo "  $0 dump"
     echo "  $0 restore"
-    echo "  $0 restore backups/kaliban_20260410_120000.sql"
+    echo "  $0 restore backups/trackway_20260410_120000.sql"
 }
 
 case "${1:-}" in

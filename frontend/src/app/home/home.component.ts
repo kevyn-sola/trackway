@@ -13,7 +13,7 @@ import { AuthService } from '../shared/services/auth.service';
       @if (authService.currentUser$ | async; as user) {
         <div class="welcome-badge">Tableau de bord</div>
         <h1>Bienvenue, <span class="accent">{{ user.firstName }}</span></h1>
-        <p>Gerez vos boards Kanban et roadmaps client depuis votre espace Kaliban.</p>
+        <p>Gerez vos boards Kanban et roadmaps client depuis votre espace Trackway.</p>
         <div class="quick-links">
           <a routerLink="/boards" class="quick-card">
             <mat-icon>dashboard</mat-icon>
