@@ -32,7 +32,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             Bucket bucket = buckets.computeIfAbsent(clientKey, k -> createBucket());
 
             if (!bucket.tryConsume(1)) {
-                response.setStatus(HttpServletResponse.SC_TOO_MANY_REQUESTS);
+                response.setStatus(429);
                 response.setHeader("X-RateLimit-Retry-After-Seconds", "60");
                 response.getWriter().write("{\"error\":\"Trop de tentatives. Veuillez réessayer plus tard.\"}");
                 return;

@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/trackway
-    username: trackway
-    password: trackway
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:trackway}
+    username: ${DB_USER:trackway}
+    password: ${DB_PASSWORD:ksa}
   jpa:
     hibernate:
       ddl-auto: update
@@ -12,8 +12,8 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
 jwt:
-  secret: 0q9kH4R/7m0APzQ4teSzvp6ZiLmn9omIykQ+tLAn1wU=
-  expiration: 86400000 # 24h
+  secret: ${JWT_SECRET:kVk32+bL0VkBrfCvbEyciXxXpVGZkwSpQlDjTDN9yP8=}
+  expiration: ${JWT_EXPIRATION:86400000}
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
